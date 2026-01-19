@@ -1,0 +1,19 @@
+[package]
+name = "sentry-mcp"
+version = "0.1.0"
+authors = ["figsoda <figsoda@pm.me>"]
+edition = "2024"
+description = ""
+readme = "README.md"
+homepage = "https://github.com/figsoda/zed-sentry-mcp"
+repository = "https://github.com/figsoda/zed-sentry-mcp"
+license = "MIT"
+keywords = []
+categories = []
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "0.7.0"
