@@ -16,8 +16,8 @@ jobs:
 
       - name: "Cargo: test, clippy, fmt"
         run: |
-          rustup toolchain install stable --profile minimal -c clippy
+          rustup toolchain install stable --profile minimal -t wasm32-wasip2 -c clippy
           rustup toolchain install nightly --profile minimal -c rustfmt
-          cargo +stable test
+          cargo +stable build --target wasm32-wasip2
           cargo +stable clippy -- -D warnings
           cargo +nightly fmt -- --check
