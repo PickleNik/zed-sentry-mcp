@@ -1,4 +1,8 @@
-use zed_extension_api::{Command, ContextServerId, Extension, Project, Result, register_extension};
+use std::env;
+
+use zed_extension_api::{
+    Command, ContextServerId, Extension, Project, Result, node_binary_path, register_extension,
+};
 
 struct SentryMcp;
 
@@ -8,14 +12,21 @@ impl Extension for SentryMcp {
     }
 
     fn context_server_command(&mut self, _: &ContextServerId, _: &Project) -> Result<Command> {
+        let npx = if let Some(dir) = node_binary_path()?.strip_suffix("/node") {
+            format!("{dir}/npx")
+        } else {
+            "npx".into()
+        };
+        dbg!(&npx);
+
         Ok(Command {
-            command: "npx".into(),
+            command: npx,
             args: vec![
                 "-y".into(),
                 "mcp-remote@latest".into(),
                 "https://mcp.sentry.dev/mcp".into(),
             ],
-            env: vec![],
+            env: env::vars().collect(),
         })
     }
 }
