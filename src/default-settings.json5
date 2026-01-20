@@ -1,0 +1,5 @@
+{
+  // Set to true to enable agent mode, which reduces context by exposing a single
+  // use_sentry tool instead of individual skills
+  "agent": false,
+}
