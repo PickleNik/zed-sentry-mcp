@@ -1,5 +1,14 @@
 {
-  // Set to true to enable agent mode, which reduces context by exposing a single
-  // use_sentry tool instead of individual skills
-  "agent": false,
+  // Limit to one organization
+  // [default: null]
+  // "organization": "my-organization",
+
+  // Limit to a specific project (requires organization to be set)
+  // [default: null]
+  // "project": "my-project",
+
+  // Set to true to enable agent mode, which reduces context by exposing a
+  // single use_sentry tool instead of individual skills
+  // [default: false]
+  // "agent": true,
 }

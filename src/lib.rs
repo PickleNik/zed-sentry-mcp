@@ -1,5 +1,6 @@
-use std::env;
+use std::{env, fmt::Write};
 
+use regex::Regex;
 use schemars::{JsonSchema, schema_for};
 use serde::Deserialize;
 use zed_extension_api::{
@@ -12,8 +13,13 @@ struct SentryMcp;
 #[derive(Default, Deserialize, JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 struct Settings {
+    organization: Option<String>,
+    project: Option<String>,
     agent: bool,
 }
+
+// https://github.com/getsentry/sentry-mcp/blob/3822ec1771f6e8a814d9945fb9a04b1f5bff422f/packages/mcp-core/src/utils/slug-validation.ts#L31
+const VALID_SLUG: &str = "^[a-zA-Z0-9][a-zA-Z0-9._-]*$";
 
 impl Extension for SentryMcp {
     fn new() -> Self {
@@ -40,10 +46,28 @@ impl Extension for SentryMcp {
             })
             .unwrap_or(Settings::default());
 
-        let url = format!(
-            "https://mcp.sentry.dev/mcp?agent={}",
-            if settings.agent { "1" } else { "0" },
-        );
+        let valid_slug = Regex::new(VALID_SLUG).unwrap();
+        let mut url = String::from("https://mcp.sentry.dev/mcp");
+
+        if let Some(org) = settings.organization {
+            if !valid_slug.is_match(&org) {
+                return Err(format!(
+                    "invalid organization {org:?}, expected /{VALID_SLUG}/"
+                ));
+            }
+            let _ = write!(url, "/{org}");
+
+            if let Some(project) = settings.project {
+                if !valid_slug.is_match(&project) {
+                    return Err(format!(
+                        "invalid project {project:?}, expected /{VALID_SLUG}/"
+                    ));
+                }
+                let _ = write!(url, "/{project}");
+            }
+        }
+
+        let _ = write!(url, "?agent={}", if settings.agent { "1" } else { "0" });
 
         eprintln!("sentry-mcp url: {url}");
 
