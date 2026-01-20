@@ -17,7 +17,6 @@ impl Extension for SentryMcp {
         } else {
             "npx".into()
         };
-        dbg!(&npx);
 
         Ok(Command {
             command: npx,
